@@ -21,6 +21,11 @@ private Q_SLOTS:
   void testCallQtMethodInDestructorWeakRefGuarded();
   void testSignalReceiverCleanup();
   void testPyFinalizeThenPythonQtCleanup();
+  void testShellInstanceSignalReceiverAfterPyFinalize();
+  void testDeleteChildOfShellInstanceAfterPyFinalize();
+  void testCppConnectionToPythonSlotAfterPyFinalize();
+  void testShellInstanceAfterPythonReinitialization();
+  void testShellInstanceDeletedBeforePyFinalize();
 
 private:
   PythonQtTestCleanupHelper* _helper;
@@ -39,6 +44,14 @@ public:
 public Q_SLOTS:
   void setPassed() { _passed = true; }
   void onDestroyed(QObject*) {}
+  bool emitTriggered()
+  {
+    emit triggered();
+    return true;
+  }
+
+Q_SIGNALS:
+  void triggered();
 
 private:
   bool _passed;
