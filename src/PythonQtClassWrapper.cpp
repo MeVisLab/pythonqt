@@ -391,6 +391,14 @@ static int PythonQtClassWrapper_init(PythonQtClassWrapper* self, PyObject* args,
   return 0;
 }
 
+static void PythonQtClassWrapper_dealloc(PythonQtClassWrapper* self)
+{
+  // allocated in PythonQtClassWrapper_init() for Python subclasses of wrapped classes
+  delete self->_dynamicClassInfo;
+  self->_dynamicClassInfo = nullptr;
+  PyType_Type.tp_dealloc((PyObject*)self);
+}
+
 static PyObject* PythonQtClassWrapper_classname(PythonQtClassWrapper* type)
 {
   return PyUnicode_FromString((QByteArray("Class_") + type->classInfo()->className()).constData());
@@ -602,7 +610,7 @@ PyTypeObject PythonQtClassWrapper_Type = {
   "PythonQt.PythonQtClassWrapper",          /*tp_name*/
   sizeof(PythonQtClassWrapper),             /*tp_basicsize*/
   0,                                        /*tp_itemsize*/
-  nullptr,                                  /*tp_dealloc*/
+  (destructor)PythonQtClassWrapper_dealloc, /*tp_dealloc*/
   0,                                        /*tp_vectorcall_offset*/
   nullptr,                                  /*tp_getattr*/
   nullptr,                                  /*tp_setattr*/
