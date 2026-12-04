@@ -1189,7 +1189,7 @@ public:
     <modify-function signature="toPunycode(const QString&amp;)" remove="all"/>
     <!--### Obsolete in 4.3-->
   </value-type>
-  <enum-type name="QUrl::UserInputResolutionOption"/>
+  <enum-type name="QUrl::UserInputResolutionOption" flags="QUrl::UserInputResolutionOptions"/>
 
   <value-type name="QRegExp">
     <extra-includes>
