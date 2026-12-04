@@ -405,6 +405,12 @@ public:
   //! globally removes all signal handlers (connections between QObjects and Python).
   void removeSignalHandlers();
 
+  //! Detach all C++ shell instances (C++ objects of Python subclasses of wrapped classes)
+  //! from their Python wrappers, so that C++ virtual method calls no longer dispatch to Python.
+  //! This is called automatically by a Python atexit hook at the start of Py_Finalize(),
+  //! so that C++ objects that outlive the Python interpreter do not call into it.
+  void clearShellInstanceWrappers();
+
   //@}
 
   //---------------------------------------------------------------------------

@@ -336,6 +336,43 @@ PythonQt* PythonQt::self()
   return _self;
 }
 
+namespace {
+//! Called by Python's atexit module at the start of Py_Finalize(), while the interpreter
+//! is still fully functional (atexit handlers run last-registered first, so this runs after
+//! the handlers registered by application code).
+PyObject* PythonQt_atexitClearShellInstanceWrappers(PyObject* /*self*/, PyObject* /*args*/)
+{
+  if (PythonQt::self()) {
+    PythonQt::self()->clearShellInstanceWrappers();
+  }
+  Py_RETURN_NONE;
+}
+
+PyMethodDef PythonQtAtExitMethodDef = {"_clearShellInstanceWrappers", PythonQt_atexitClearShellInstanceWrappers,
+  METH_NOARGS, "Detach C++ shell instances from their Python wrappers before the interpreter is finalized."};
+
+//! Register PythonQt_atexitClearShellInstanceWrappers() with Python's atexit module,
+//! so that C++ objects that outlive the interpreter no longer call into Python.
+void registerAtExitHook()
+{
+  PythonQtObjectPtr atexitModule;
+  atexitModule.setNewRef(PyImport_ImportModule("atexit"));
+  if (!atexitModule) {
+    PyErr_Print();
+    std::cerr << "PythonQt: could not import atexit, shell instances will not be detached at exit" << std::endl;
+    return;
+  }
+  PythonQtObjectPtr hook;
+  hook.setNewRef(PyCFunction_New(&PythonQtAtExitMethodDef, nullptr));
+  PythonQtObjectPtr result;
+  result.setNewRef(PyObject_CallMethod(atexitModule.object(), "register", "O", hook.object()));
+  if (!result) {
+    PyErr_Print();
+    std::cerr << "PythonQt: could not register atexit hook, shell instances will not be detached at exit" << std::endl;
+  }
+}
+} // namespace
+
 PythonQt::PythonQt(int flags, const QByteArray& pythonQtModuleName)
 {
   _p = new PythonQtPrivate;
@@ -412,6 +449,8 @@ PythonQt::PythonQt(int flags, const QByteArray& pythonQtModuleName)
   Py_INCREF(&PythonQtStdInRedirectType);
 
   initPythonQtModule(flags & RedirectStdOut, pythonQtModuleName);
+
+  registerAtExitHook();
 }
 
 PythonQt::~PythonQt()
@@ -1597,6 +1636,27 @@ void PythonQt::removeSignalHandlers()
   _p->_signalReceivers.clear();
 }
 
+void PythonQt::clearShellInstanceWrappers()
+{
+  for (auto it = _p->_wrappedObjects.begin(); it != _p->_wrappedObjects.end(); ++it) {
+    PythonQtInstanceWrapper* wrap = it.value();
+    if (!wrap || !wrap->_isShellInstance) {
+      continue;
+    }
+    // Same pointer that was passed when the wrapper was set on the shell instance.
+    // Do not use the map key: QObject entries are not removed when the C++ object is deleted
+    // (the QPointer becomes null instead), so the key may point to a deleted object.
+    void* shellInstance = wrap->_wrappedPtr ? wrap->_wrappedPtr : static_cast<void*>(wrap->_obj.data());
+    if (!shellInstance) {
+      continue; // the C++ object has already been deleted
+    }
+    PythonQtShellSetInstanceWrapperCB* cb = wrap->classInfo()->shellSetInstanceWrapperCB();
+    if (cb) {
+      (*cb)(shellInstance, nullptr);
+    }
+  }
+}
+
 namespace {
 //! adapted from python source file "pythonrun.c", function "handle_system_exit"
 //! return the exitcode instead of calling "Py_Exit".
@@ -2404,6 +2464,12 @@ const QMetaObject* PythonQtPrivate::buildDynamicMetaObject(PythonQtClassWrapper*
 int PythonQtPrivate::handleMetaCall(QObject* object, PythonQtInstanceWrapper* wrapper, QMetaObject::Call call, int id,
   void** args)
 {
+  if (!wrapper) {
+    // The shell instance is no longer connected to a Python object
+    // (e.g., it was detached by clearShellInstanceWrappers() before Py_Finalize()),
+    // so there is no Python slot or property to call.
+    return -1;
+  }
   const QMetaObject* meta = object->metaObject();
   int methodCount = meta->methodCount();
   if (call == QMetaObject::InvokeMetaMethod) {
