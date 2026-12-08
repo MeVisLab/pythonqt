@@ -165,6 +165,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0e56b03b9adad31aaff047badce3300d"><td class="mdescLeft">&#160;</td><td class="mdescRight">remove a signal handler from the given <code>signal</code> of <code>obj</code>  <br /></td></tr>
 <tr class="memitem:a93372f220db5ee95580d4d0ddd222f5e" id="r_a93372f220db5ee95580d4d0ddd222f5e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93372f220db5ee95580d4d0ddd222f5e">removeSignalHandlers</a> ()</td></tr>
 <tr class="memdesc:a93372f220db5ee95580d4d0ddd222f5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">globally removes all signal handlers (connections between QObjects and Python).  <br /></td></tr>
+<tr class="memitem:a0b039bbdb04eeb393aa95b7a6f69528a" id="r_a0b039bbdb04eeb393aa95b7a6f69528a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b039bbdb04eeb393aa95b7a6f69528a">clearShellInstanceWrappers</a> ()</td></tr>
 <tr id="pub-methods-7" class="groupHeader"><td colspan="2"><div class="groupHeader">Variable access</div></td></tr>
 <tr class="memitem:a8134a601594d09b76aad66da3e75803d" id="r_a8134a601594d09b76aad66da3e75803d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8134a601594d09b76aad66da3e75803d">addObject</a> (<a class="el" href="PythonQtMethodInfo_8h.html#afcb7b4d4ac414eefbeef02c60e6acb52">PyObject</a> *object, const QString &amp;name, QObject *qObject)</td></tr>
 <tr class="memdesc:a8134a601594d09b76aad66da3e75803d"><td class="mdescLeft">&#160;</td><td class="mdescRight">add the given <code>qObject</code> to the python <code>object</code> as a variable with <code>name</code> (it can be removed via clearVariable)  <br /></td></tr>
@@ -950,6 +951,24 @@ Custom Importer</h2></td></tr>
 
 </div>
 </div>
+<a id="a0b039bbdb04eeb393aa95b7a6f69528a" name="a0b039bbdb04eeb393aa95b7a6f69528a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b039bbdb04eeb393aa95b7a6f69528a">&#9670;&#160;</a></span>clearShellInstanceWrappers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PythonQt::clearShellInstanceWrappers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Detach all C++ shell instances (C++ objects of Python subclasses of wrapped classes) from their Python wrappers, so that C++ virtual method calls no longer dispatch to Python. This is called automatically by a Python atexit hook at the start of Py_Finalize(), so that C++ objects that outlive the Python interpreter do not call into it. </p>
+
+</div>
+</div>
 <a id="a0fc8743c380b59b8512c56e8e8851fcc" name="a0fc8743c380b59b8512c56e8e8851fcc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0fc8743c380b59b8512c56e8e8851fcc">&#9670;&#160;</a></span>createModuleFromFile()</h2>
 
@@ -1407,8 +1426,8 @@ Custom Importer</h2></td></tr>
 </div><div class="memdoc">
 <p>this installs the default QFile importer (which effectively does a setImporter(NULL)) (without calling setImporter or installDefaultImporter at least once, the default python import mechanism is in place) the default importer allows to import files from anywhere QFile can read from, including the Qt resource system using ":". Keep in mind that you need to extend "sys.path" with ":" to be able to import from the Qt resources. </p>
 
-<p class="definition">Definition at line <a class="el" href="PythonQt_8h_source.html#l00554">554</a> of file <a class="el" href="PythonQt_8h_source.html">PythonQt.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  554</span>{ <a class="code hl_function" href="#a7887ccc0daf281f429123d243085b0fc">setImporter</a>(<span class="keyword">nullptr</span>); }</div>
+<p class="definition">Definition at line <a class="el" href="PythonQt_8h_source.html#l00560">560</a> of file <a class="el" href="PythonQt_8h_source.html">PythonQt.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  560</span>{ <a class="code hl_function" href="#a7887ccc0daf281f429123d243085b0fc">setImporter</a>(<span class="keyword">nullptr</span>); }</div>
 <div class="ttc" id="aclassPythonQt_html_a7887ccc0daf281f429123d243085b0fc"><div class="ttname"><a href="#a7887ccc0daf281f429123d243085b0fc">PythonQt::setImporter</a></div><div class="ttdeci">void setImporter(PythonQtImportFileInterface *importInterface)</div></div>
 </div><!-- fragment -->
 <p class="reference">References <a class="el" href="#a7887ccc0daf281f429123d243085b0fc">setImporter()</a>.</p>
@@ -1613,8 +1632,8 @@ Custom Importer</h2></td></tr>
 
 <p>get access to internal data (should not be used on the public API, but is used by some C functions) </p>
 
-<p class="definition">Definition at line <a class="el" href="PythonQt_8h_source.html#l00572">572</a> of file <a class="el" href="PythonQt_8h_source.html">PythonQt.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  572</span>{ <span class="keywordflow">return</span> _self ? _self-&gt;_p : <span class="keyword">nullptr</span>; }</div>
+<p class="definition">Definition at line <a class="el" href="PythonQt_8h_source.html#l00578">578</a> of file <a class="el" href="PythonQt_8h_source.html">PythonQt.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  578</span>{ <span class="keywordflow">return</span> _self ? _self-&gt;_p : <span class="keyword">nullptr</span>; }</div>
 </div><!-- fragment -->
 <p class="reference">Referenced by <a class="el" href="PythonQtConversion_8h_source.html#l00328">PythonQtConvertListOfKnownClassToPythonList()</a>, and <a class="el" href="PythonQtConversion_8h_source.html#l00351">PythonQtConvertPythonListToListOfKnownClass()</a>.</p>
 
@@ -2080,7 +2099,7 @@ Custom Importer</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#accdc83bf406ef4f221de28730d0ede1f">importInterface()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="PythonQt_8h_source.html#l00554">installDefaultImporter()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="PythonQt_8h_source.html#l00560">installDefaultImporter()</a>.</p>
 
 </div>
 </div>
