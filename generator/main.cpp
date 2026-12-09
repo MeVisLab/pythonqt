@@ -90,6 +90,19 @@ QString qEnvironmentVariable(const char* varName)
 }
 #endif
 
+#ifdef Q_OS_MACOS
+// Qt libraries directory, using the same lookup as getFrameworkDirectories():
+// QTDIR/lib if QTDIR is set, otherwise the QLibraryInfo libraries path.
+QString getQtLibrariesDirectory()
+{
+  const QString qtDir = qEnvironmentVariable("QTDIR");
+  if (!qtDir.isEmpty() && isDir(qtDir)) {
+    return joinPath(qtDir, QStringLiteral("lib"));
+  }
+  return QLibraryInfo::location(QLibraryInfo::LibrariesPath);
+}
+#endif
+
 QStringList getIncludeDirectories(const QString& commandLineIncludes)
 {
   QStringList includes;
@@ -138,6 +151,19 @@ QStringList getIncludeDirectories(const QString& commandLineIncludes)
   if (qtInclude.isEmpty()) {
     qtInclude = QLibraryInfo::location(QLibraryInfo::HeadersPath);
   }
+#ifdef Q_OS_MACOS
+  // If Qt is built as frameworks, its headers are found through the framework
+  // paths (see getFrameworkDirectories()). Do not search the Qt include
+  // directory then: since Qt 6.12 it contains forwarding headers that use
+  // __has_include_next/#include_next, which simplecpp does not support.
+  if (!qtInclude.isEmpty()) {
+    const QString qtLib = getQtLibrariesDirectory();
+    if (isDir(joinPath(qtLib, QStringLiteral("QtCore.framework")))) {
+      qInfo() << "Qt is built as frameworks, using the framework headers in" << qtLib << "instead of" << qtInclude;
+      qtInclude.clear();
+    }
+  }
+#endif
   if (!qtInclude.isEmpty() && isDir(qtInclude)) {
     qInfo() << "Using Qt headers at:" << qtInclude;
     // Check for <qtInclude>/<Module>
