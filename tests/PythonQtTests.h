@@ -87,6 +87,7 @@ private Q_SLOTS:
 
   void testProperties();
   void testDynamicProperties();
+  void testFlagsProperties();
 
 private:
   PythonQtTestApiHelper* _helper;
@@ -167,8 +168,20 @@ public Q_SLOTS:
 class PythonQtTestApiHelper : public QObject, public PythonQtImportFileInterface
 {
   Q_OBJECT
+  Q_PROPERTY(Qt::Alignment alignmentProp READ alignmentProp WRITE setAlignmentProp)
+  Q_PROPERTY(TestFlags testFlagsProp READ testFlagsProp WRITE setTestFlagsProp)
 public:
+  enum TestFlag { NoFlag = 0, Flag1 = 1, Flag2 = 2, Flag3 = 4 };
+  Q_DECLARE_FLAGS(TestFlags, TestFlag)
+  Q_FLAG(TestFlags)
+
   PythonQtTestApiHelper() {};
+
+  Qt::Alignment alignmentProp() const { return _alignmentProp; }
+  void setAlignmentProp(Qt::Alignment value) { _alignmentProp = value; }
+
+  TestFlags testFlagsProp() const { return _testFlagsProp; }
+  void setTestFlagsProp(TestFlags value) { _testFlagsProp = value; }
 
   bool call(const QString& function, const QVariantList& args, const QVariant& expectedResult);
 
@@ -192,7 +205,11 @@ public Q_SLOTS:
 
 private:
   bool _passed;
+  Qt::Alignment _alignmentProp;
+  TestFlags _testFlagsProp;
 };
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(PythonQtTestApiHelper::TestFlags)
 
 // test implementation of the wrapper factory
 class PythonQtTestCppFactory : public PythonQtCppWrapperFactory

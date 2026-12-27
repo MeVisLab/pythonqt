@@ -575,6 +575,29 @@ void PythonQtTestApi::testDynamicProperties()
   QVERIFY(!l2.contains("testProp"));
 }
 
+void PythonQtTestApi::testFlagsProperties()
+{
+  // flags of a Qt namespace and flags that are declared in a custom class
+  _helper->setAlignmentProp(Qt::AlignLeft | Qt::AlignTop);
+  _helper->setTestFlagsProp(PythonQtTestApiHelper::Flag1 | PythonQtTestApiHelper::Flag3);
+
+  // flags must be usable as int
+  QVERIFY(_main.evalScript("isinstance(obj.alignmentProp, int)", Py_eval_input).toBool());
+  QVERIFY(_main.evalScript("isinstance(obj.testFlagsProp, int)", Py_eval_input).toBool());
+  QCOMPARE(_main.getVariable("obj.alignmentProp").toInt(), int(Qt::AlignLeft | Qt::AlignTop));
+  QCOMPARE(_main.getVariable("obj.testFlagsProp").toInt(), 5);
+
+  // the same is expected when the property is read as a QVariant
+  QCOMPARE(_main.evalScript("obj.property('testFlagsProp') & 4", Py_eval_input).toInt(), 4);
+
+  // modify flags using bitwise operators
+  _main.evalScript("obj.alignmentProp = obj.alignmentProp & ~PythonQt.QtCore.Qt.AlignLeft");
+  QVERIFY(_helper->alignmentProp() == Qt::Alignment(Qt::AlignTop));
+  _main.evalScript("obj.testFlagsProp |= 2");
+  _main.evalScript("obj.testFlagsProp &= ~1");
+  QVERIFY(_helper->testFlagsProp() == (PythonQtTestApiHelper::Flag2 | PythonQtTestApiHelper::Flag3));
+}
+
 bool PythonQtTestApiHelper::call(const QString& function, const QVariantList& args, const QVariant& expectedResult)
 {
   _passed = false;

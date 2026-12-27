@@ -121,6 +121,16 @@ PyObject* PythonQtConv::ConvertQtValueToPython(const PythonQtMethodInfo::Paramet
     if (converter) {
       return (*converter)(info.pointerCount == 0 ? data : *((void**)data), info.typeId);
     }
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Since Qt 6, QMetaProperty::read() returns flags as QFlags<Enum>, while Qt 5 returned them as int.
+    // Convert them to a Python int, because a wrapped QFlags object would not support any int or bitwise operations.
+    if (info.pointerCount == 0 && info.name.startsWith("QFlags<")) {
+      if (QMetaType(info.typeId).sizeOf() == sizeof(qint64)) {
+        return PyLong_FromLongLong(*((const qint64*)data));
+      }
+      return PyLong_FromLong(*((const int*)data));
+    }
+#endif
   }
 
   // special handling did not match, so we convert the usual way (either pointer or value version):
